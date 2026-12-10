@@ -3,6 +3,7 @@ import {gracefulShutdown, scheduleJob} from 'node-schedule';
 import type IJob from './IJob';
 import type {ConfigType} from '../config/confighelper';
 import CardsUpdateJob from './CardsUpdateJob';
+import UserCardsVariantMigrateJob from './UserCardsVariantMigrateJob';
 
 export default class Scheduler {
   private readonly jobs: IJob<any>[] = [];
@@ -11,6 +12,7 @@ export default class Scheduler {
     this.jobs.push(
       new SetsUpdateJob(),
       new CardsUpdateJob(),
+      new UserCardsVariantMigrateJob(),
     );
   }
 
