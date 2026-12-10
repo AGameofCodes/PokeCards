@@ -215,6 +215,10 @@ export default class UserCards extends Vue {
     ]);
   }
 
+  private doesUserCardHaveLabels(userCard: UserCardVmV1): boolean {
+    return userCard.labels.filter(l => ![undefined, null, ''].includes(l.value?.trim())).length > 0;
+  }
+
   getOrFetchCard(uid: string): CardVmV1 | null {
     const card = this.cardStore.cardsByUid.get(uid);
     if (card) {
@@ -227,10 +231,6 @@ export default class UserCards extends Vue {
 
   async openCard(card: CardVmV1, userCard: UserCardVmV1): Promise<void> {
     await (this.$refs.editModal as UserCardEditModal).open(card, userCard);
-  }
-
-  private doesUserCardHaveLabels(userCard: UserCardVmV1): boolean {
-    return userCard.labels.filter(l => ![undefined, null, ''].includes(l.value?.trim())).length > 0;
   }
 }
 </script>
