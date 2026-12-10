@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import {Component, Vue} from 'vue-facing-decorator';
+import {Component, Vue, Watch} from 'vue-facing-decorator';
 import {UserCardsStore} from '@/stores/UserCardsStore';
 import Loading from '@/components/Loading.vue';
 import CardBsCard from "@/components/cards/CardBsCard.vue";
@@ -96,6 +96,8 @@ export default class UserCards extends Vue {
         comparator: (l, r) => l.userCard.createdAt.getTime() - r.userCard.createdAt.getTime(),
       }];
   filter = '';
+  filteredCards: CardDisplayCompound[] = [];
+  filteredCardsDebounceTimeout: number | undefined;
   preloadFinished = false;
   selectedSortOption: SortOption = {name: '', display: '', comparator: () => 0};
 
@@ -128,7 +130,27 @@ export default class UserCards extends Vue {
     });
   }
 
-  get filteredCards(): CardDisplayCompound[] {
+  get sortedAndFilteredCards(): CardDisplayCompound[] {
+    const filteredCards = [...this.filteredCards];
+    filteredCards.sort(this.selectedSortOption.comparator);
+    return filteredCards;
+  }
+
+  get sortOptions(): SortOption[] {
+    return this.baseSortOptions.flatMap(e => [
+      {
+        name: e.name + '.asc',
+        display: this.$t(e.display) + ' (' + this.$t('userCard.sort.asc') + ')',
+        comparator: e.comparator,
+      }, {
+        name: e.name + '.desc',
+        display: this.$t(e.display) + ' (' + this.$t('userCard.sort.desc') + ')',
+        comparator: (l: CardDisplayCompound, r: CardDisplayCompound) => -e.comparator(l, r),
+      },
+    ]);
+  }
+
+  computeFilteredCards(): CardDisplayCompound[] {
     let trimmedFilter = this.filter.trim();
     if (!trimmedFilter.length) {
       return this.cards;
@@ -195,26 +217,6 @@ export default class UserCards extends Vue {
     return this.cards.filter(e => predicates.every(p => p(e)));
   }
 
-  get sortedAndFilteredCards(): CardDisplayCompound[] {
-    const filteredCards = [...this.filteredCards];
-    filteredCards.sort(this.selectedSortOption.comparator);
-    return filteredCards;
-  }
-
-  get sortOptions(): SortOption[] {
-    return this.baseSortOptions.flatMap(e => [
-      {
-        name: e.name + '.asc',
-        display: this.$t(e.display) + ' (' + this.$t('userCard.sort.asc') + ')',
-        comparator: e.comparator,
-      }, {
-        name: e.name + '.desc',
-        display: this.$t(e.display) + ' (' + this.$t('userCard.sort.desc') + ')',
-        comparator: (l: CardDisplayCompound, r: CardDisplayCompound) => -e.comparator(l, r),
-      },
-    ]);
-  }
-
   private doesUserCardHaveLabels(userCard: UserCardVmV1): boolean {
     return userCard.labels.filter(l => ![undefined, null, ''].includes(l.value?.trim())).length > 0;
   }
@@ -231,6 +233,14 @@ export default class UserCards extends Vue {
 
   async openCard(card: CardVmV1, userCard: UserCardVmV1): Promise<void> {
     await (this.$refs.editModal as UserCardEditModal).open(card, userCard);
+  }
+
+  @Watch('cards', {immediate: true})
+  @Watch('filter', {immediate: true})
+  @Watch('labelStore.labelsById', {immediate: true})
+  updateFilteredCardsDebounced(): void {
+    clearTimeout(this.filteredCardsDebounceTimeout);
+    this.filteredCardsDebounceTimeout = setTimeout(() => this.filteredCards = this.computeFilteredCards(), 500);
   }
 }
 </script>
