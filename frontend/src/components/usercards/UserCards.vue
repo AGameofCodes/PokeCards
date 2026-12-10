@@ -145,6 +145,9 @@ export default class UserCards extends Vue {
       predicates.push(...props
           .map(prop => {
             const [key, value] = prop.split('=');
+            if (!key || !value) {
+              return (_: CardDisplayCompound) => false;
+            }
             return (compound: CardDisplayCompound) =>
                 Object.entries(compound.card ?? {})
                     .some(([k, v]) => k.toLowerCase() === key.toLowerCase()
@@ -156,7 +159,10 @@ export default class UserCards extends Vue {
                   const label = this.labelStore.labelsById.get(cardLabel.labelId);
                   return label?.name.toLowerCase().includes(key.toLowerCase())
                       && JSON.stringify(cardLabel.value).toLowerCase().includes(value.toLowerCase());
-                });
+                })
+                || (key.toLowerCase() === 'hasLabels'.toLowerCase()
+                    && ['true', 'false'].includes(value.toLowerCase())
+                    && this.doesUserCardHaveLabels(compound.userCard) === (value.toLowerCase() === 'true'));
           })
           .filter(e => e)
           .map(e => e!));
@@ -221,6 +227,10 @@ export default class UserCards extends Vue {
 
   async openCard(card: CardVmV1, userCard: UserCardVmV1): Promise<void> {
     await (this.$refs.editModal as UserCardEditModal).open(card, userCard);
+  }
+
+  private doesUserCardHaveLabels(userCard: UserCardVmV1): boolean {
+    return userCard.labels.filter(l => ![undefined, null, ''].includes(l.value?.trim())).length > 0;
   }
 }
 </script>
