@@ -100,7 +100,7 @@ export default class UserCards extends Vue {
   selectedSortOption: SortOption = {name: '', display: '', comparator: () => 0};
 
   async mounted(): Promise<void> {
-    this.selectedSortOption = this.sortOptions[0];
+    this.selectedSortOption = this.sortOptions[0]!;
     try {
       await utilPreload.preload();
     } finally {
