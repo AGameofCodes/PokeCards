@@ -156,7 +156,7 @@ export default class UserCards extends Vue {
       return this.cards;
     }
 
-    let terms = this.filter.split(' ');
+    let terms = trimmedFilter.split(' ');
     let props = terms.filter(e => e.includes("=") || e.includes("!="));
     terms = terms.filter((t) => !props.includes(t));
     let numbers = new Set(terms.filter((t) => t.match(/^[0-9]+$/)).map(t => parseInt(t)));
