@@ -62,9 +62,9 @@ export class CardsStore extends Pinia {
 
     // replace existing
     for (let i = 0; i < this._cards.length; i++) {
-      if (byId.has(newList[i].id)) {
-        newList[i] = byId.get(this._cards[i].id)!;
-        byId.delete(newList[i].id);
+      if (byId.has(newList[i]!.id)) {
+        newList[i] = byId.get(this._cards[i]!.id)!;
+        byId.delete(newList[i]!.id);
       }
     }
 
