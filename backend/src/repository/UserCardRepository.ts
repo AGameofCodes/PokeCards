@@ -42,11 +42,11 @@ export default class UserCardRepository {
             throw new Error('Update failed');
           }
         }
-        await UserCardLabel.query(trx)
-          .where('userCardId', userCard.id)
-          .whereNotIn('id', userCard.labels.map(e => e.id))
-          .delete();
       }
+      await UserCardLabel.query(trx)
+        .where('userCardId', userCard.id)
+        .whereNotIn('id', userCard.labels.map(e => e.id))
+        .delete();
       return (await this.getById(userCard.id, userCard.createdBy, trx))!;
     });
   }
