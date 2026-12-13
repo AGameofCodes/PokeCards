@@ -179,14 +179,36 @@ export class CardController extends Controller {
     }
 
     let filter: string[] = [];
+    const sets = await this.setRepo.getAll();
 
     const searchTerms = searchText.split(' ');
     const searchNumbers = searchTerms.filter(e => e.match(/^[0-9]+$/g)).map(e => e.toLocaleUpperCase());
     const searchTexts = searchTerms.filter(e => !e.match(/^[0-9]+$/g));
+    for (let i = 0; i < searchTexts.length; i++) {
+      const searchText = searchTexts[i]!;
+      if (searchText.includes('=')) {
+        const [prop, value] = searchText.split('=', 2);
+        switch (prop!.toLowerCase()) {
+          case 'id':
+          case 'localid':
+            filter.push('localId=eq:' + value);
+            break;
+          case 'name':
+            filter.push('name=' + value);
+            break;
+          case 'set':
+            const foundSetsForText = sets.filter(e => value!.toLowerCase() === e.abbreviation.toLowerCase());
+            filter.push('set.id=eq:' + (foundSetsForText || ['none']).join('|'));
+            break;
+          default:
+            continue; //loop
+        }
+        searchTexts.splice(i, 1);
+      }
+    }
 
     //find sets
     const searchSets: SetModel[] = [];
-    const sets = await this.setRepo.getAll();
     for (let [i, text] of searchTexts.entries()) {
       const foundSetsForText = sets.filter(e => text.toLowerCase() === e.abbreviation.toLowerCase());
       if (foundSetsForText.length > 0) {
