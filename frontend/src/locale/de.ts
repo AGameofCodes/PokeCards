@@ -32,6 +32,7 @@ export const messagesDe = {
         stamp: 'Stempel',
         types: {
           holo: 'Holo',
+          lenticular: 'Lentikulär',
           normal: 'Normal',
           reverse: 'Reverse Holo',
         },

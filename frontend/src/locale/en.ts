@@ -30,6 +30,7 @@ export const messagesEn = {
         stamp: 'Stamp',
         types: {
           holo: 'Holo',
+          lenticular: 'Lenticular',
           normal: 'Normal',
           reverse: 'Reverse Holo',
         },
