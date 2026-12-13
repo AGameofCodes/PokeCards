@@ -1,6 +1,12 @@
 import {Pinia, Store} from 'pinia-class-component';
-import type {CardVmV1} from 'pokecards-oas';
+import {ApiException, type CardVmV1} from 'pokecards-oas';
 import {ApiStore} from '@/stores/ApiStore';
+
+class Untracked {
+  promises: Map<string, Promise<void>> = new Map();
+  loadedCards: CardVmV1[] = [];
+  failedCardUids: Set<string> = new Set();
+}
 
 @Store({
   id: 'CardsStore',
@@ -13,7 +19,6 @@ export class CardsStore extends Pinia {
 
   //data
   private _loadingPromise: Promise<CardVmV1[]> | null = null;
-  private _singleCardLoadingPromises = new Map<string, Promise<void>>();
   private _cards: CardVmV1[] = [];
 
   //getter
@@ -83,18 +88,38 @@ export class CardsStore extends Pinia {
   }
 
   async reloadCardByUid(uid: string): Promise<void> {
+    //use a variable pinia is not aware of, so no tracking is applied on that variable since we just use it for internal flow control
+    const untracked: Untracked = ((this as any)['_untracked'] ??= new Untracked());
+
+    if (untracked.failedCardUids.has(uid)) {
+      return;
+    }
+
+    if (untracked.promises.has(uid)) {
+      await untracked.promises.get(uid);
+      return;
+    }
+
     try {
-      if (this._singleCardLoadingPromises.has(uid)) {
-        await this._singleCardLoadingPromises.get(uid);
-      } else {
-        const future = this.apiStore.cardApi.getByUid(uid)
-          .then(card => this.rememberCard(card));
-        this._singleCardLoadingPromises.set(uid, future);
-        await future;
-        this._singleCardLoadingPromises.delete(uid);
+      const future = this.apiStore.cardApi.getByUid(uid)
+        .then(e => {
+          untracked.loadedCards.push(e);
+        });
+      untracked.promises.set(uid, future);
+      await future;
+      untracked.promises.delete(uid);
+
+      // console.log('reload single card ' + uid + '; jobs running ' + untracked.promises.size);
+      if (untracked.promises.size == 0) {
+        this.rememberCards(untracked.loadedCards);
+        untracked.loadedCards.splice(0);
       }
     } catch (e) {
       console.error(e);
+      untracked.promises.delete(uid);
+      if (e instanceof ApiException) {
+        untracked.failedCardUids.add(uid);
+      }
     }
   }
 
