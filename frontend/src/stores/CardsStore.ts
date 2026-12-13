@@ -57,19 +57,19 @@ export class CardsStore extends Pinia {
   }
 
   rememberCards(cards: CardVmV1[]): void {
-    const byId = new Map<string, CardVmV1>(cards.map(e => [e.id, e]));
+    const byUid = new Map<string, CardVmV1>(cards.map(e => [e.uid, e]));
     const newList = [...this._cards];
 
     // replace existing
     for (let i = 0; i < this._cards.length; i++) {
-      if (byId.has(newList[i]!.id)) {
-        newList[i] = byId.get(this._cards[i]!.id)!;
-        byId.delete(newList[i]!.id);
+      if (byUid.has(newList[i]!.uid)) {
+        newList[i] = byUid.get(this._cards[i]!.uid)!;
+        byUid.delete(newList[i]!.uid);
       }
     }
 
     // add missing
-    newList.push(...byId.values());
+    newList.push(...byUid.values());
 
     // set
     this.setCards(newList);
