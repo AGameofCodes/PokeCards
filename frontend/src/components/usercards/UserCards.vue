@@ -184,7 +184,10 @@ export default class UserCards extends Vue {
                 })
                 || (key.toLowerCase() === 'hasLabels'.toLowerCase()
                     && ['true', 'false'].includes(value.toLowerCase())
-                    && this.doesUserCardHaveLabels(compound.userCard) === (value.toLowerCase() === 'true'));
+                    && this.doesUserCardHaveLabels(compound.userCard) === (value.toLowerCase() === 'true'))
+                || (key.toLowerCase() === 'oldVariant'.toLowerCase()
+                    && ['true', 'false'].includes(value.toLowerCase())
+                    && this.doesUserCardHaveOldVariant(compound.userCard, compound.card) === (value.toLowerCase() === 'true'));
           })
           .filter(e => e)
           .map(e => e!));
@@ -219,6 +222,13 @@ export default class UserCards extends Vue {
 
   private doesUserCardHaveLabels(userCard: UserCardVmV1): boolean {
     return userCard.labels.filter(l => ![undefined, null, ''].includes(l.value?.trim())).length > 0;
+  }
+
+  private doesUserCardHaveOldVariant(userCard: UserCardVmV1, card?: CardVmV1 | null | undefined): boolean {
+    if (!card) {
+      return false;
+    }
+    return !card.variantsDetailed.some(e => e.variantId === userCard.variant);
   }
 
   getOrFetchCard(uid: string): CardVmV1 | null {
