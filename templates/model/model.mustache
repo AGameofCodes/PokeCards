@@ -94,7 +94,7 @@ export class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}implements I{{c
         super.init(json);
         {{/parent}}
         {{#vars}}
-        this['{{name}}'] = {{#isDateTime}}(json && (['number', 'string'].includes(typeof json['{{name}}']) || json['{{name}}'] instanceof Date)) ? new Date(json['{{name}}'] as any){{/isDateTime}}{{^isDateTime}}json ? {{#isModel}}{{dataType}}.fromJson(json['{{name}}']){{/isModel}}{{^isModel}}json['{{name}}']{{/isModel}}{{/isDateTime}} : {{defaultValue}} as any;
+        this['{{name}}'] = {{#isArray}}(json && Array.isArray(json['{{name}}'])) ? json['{{name}}'].map(item => {{#items.isDateTime}}new Date(item);{{/items.isDateTime}}{{^items.isDateTime}}{{#items.isModel}}{{items.dataType}}.fromJson(item){{/items.isModel}}{{^items.isModel}}item{{/items.isModel}}{{/items.isDateTime}}) : {{defaultValue}} as any;{{/isArray}}{{^isArray}}{{#isDateTime}}(json && (['number', 'string'].includes(typeof json['{{name}}']) || json['{{name}}'] instanceof Date)) ? new Date(json['{{name}}'] as any){{/isDateTime}}{{^isDateTime}}json ? {{#isModel}}{{dataType}}.fromJson(json['{{name}}']){{/isModel}}{{^isModel}}json['{{name}}']{{/isModel}}{{/isDateTime}} : {{defaultValue}} as any;{{/isArray}}
         {{/vars}}
         return this;
     }
@@ -102,7 +102,7 @@ export class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}implements I{{c
     toJson(): any {
         const ret: any = {};
         {{#vars}}
-        ret['{{name}}'] = {{#isDateTime}}this.{{name}} instanceof Date ? this.{{name}}.toISOString() : this.{{name}}{{/isDateTime}}{{^isDateTime}}this['{{name}}']{{#isModel}}?.toJson(){{/isModel}}{{/isDateTime}};
+        ret['{{name}}'] = {{#isArray}}Array.isArray(this['{{name}}']) ? this['{{name}}'].map(item => {{#items.isDateTime}}item instanceof Date ? item.toISOString() : item{{/items.isDateTime}}{{^items.isDateTime}}{{#items.isModel}}item.toJson(){{/items.isModel}}{{^items.isModel}}item{{/items.isModel}}{{/items.isDateTime}}) : this['{{name}}'];{{/isArray}}{{^isArray}}{{#isDateTime}}this['{{name}}'] instanceof Date ? this['{{name}}'].toISOString() : this['{{name}}']{{/isDateTime}}{{^isDateTime}}this['{{name}}']{{#isModel}}?.toJson(){{/isModel}}{{/isDateTime}};{{/isArray}}
         {{/vars}}
         return ret;
     }
