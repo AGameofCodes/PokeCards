@@ -15,7 +15,7 @@
         <template #afterNumber>
           <div class="ms-auto">
             <span class="badge text-bg-secondary">
-              {{ (item.userCard.variant ?? '?').charAt(0).toUpperCase() }}
+              {{ getCardVariant(item) }}
             </span>
           </div>
         </template>
@@ -68,6 +68,20 @@ export default class UserCards extends Vue {
   itemsPerLine = 4;
   itemHeight = 100;
   listWidth = 100;
+
+  getCardVariant(card: CardDisplayCompound): string {
+    if (!card.userCard.variant) {
+      return '?';
+    }
+    const detailed = card.card?.variantsDetailed.find(e => e.variantId === card.userCard.variant)
+    if (detailed) {
+      return detailed.type.charAt(0).toUpperCase()
+          + ((detailed.size.length > 0 && detailed.size.toLowerCase() !== 'standard') ? detailed.size.charAt(0).toUpperCase() : '')
+          + (detailed.stamp ? 's' : '')
+          + (detailed.foil ? 'f' : '');
+    }
+    return (card.userCard.variant ?? '?').charAt(0).toUpperCase()
+  }
 
   onResize(event: ResizeEvent): void {
     this.listWidth = event.inlineSize;
